@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 用户本地数据（不应入库）
+stock-research/data/
+stock-research/reports/
+stock-research/knowledge-base/index/
+stock-research/knowledge-base/summaries/
+stock-research/knowledge-base/pdfs/*.pdf
+stock-research/knowledge-base/web/*
+!stock-research/knowledge-base/pdfs/.gitkeep
+!stock-research/knowledge-base/web/.gitkeep
+
+# 敏感配置（本地 override 用，不入库）
+.env
+.env.local
+*.local.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+.cursor/
+*.iml
+
+# 临时
+*.log
+*.tmp
+.cache/
+
+# 仅作者本地用，不入库
+PUBLISH.md

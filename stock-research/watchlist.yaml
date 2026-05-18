@@ -1,0 +1,27 @@
+# 自选股清单
+# 代码规范：A 股带 .SH / .SZ 后缀；港股 5 位数字 + .HK
+
+version: 1
+updated_at: 2026-05-18
+
+groups:
+  core:
+    description: "核心持仓 — 深度研究"
+    items:
+      - ticker: 002272.SZ
+        name: 川润股份
+        added: 2026-05-18
+        thesis: "（待补充投资逻辑）"
+        watch_points:
+          - 主营业务订单情况
+          - 行业景气度
+          - 财务质量
+        review_cycle: quarterly
+
+  observe:
+    description: "观察池 — 待入核心"
+    items: []
+
+  industry:
+    description: "行业代表 — 跟踪行业脉搏，不一定持有"
+    items: []

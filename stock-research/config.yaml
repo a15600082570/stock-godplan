@@ -1,0 +1,121 @@
+# Stock Research 工作流配置
+# 跨平台路径都用 ~/stock-research/ 自动展开
+
+version: 1
+
+# ───────────────── 数据源 ─────────────────
+data_sources:
+  primary: akshare          # 免 token，A股+港股
+  tushare_token: ""         # 可选；填了则财务更全
+  cache_ttl_hours:
+    prices: 1
+    financials: 24
+    news: 0.5
+    announcements: 6
+
+# ───────────────── 市场配置 ─────────────────
+markets:
+  a_share:
+    timezone: "Asia/Shanghai"
+    open_sessions:
+      - ["09:30", "11:30"]
+      - ["13:00", "15:00"]
+  hk:
+    timezone: "Asia/Hong_Kong"
+    open_sessions:
+      - ["09:30", "12:00"]
+      - ["13:00", "16:00"]
+
+# ───────────────── 推送 channels（cron 调度时用） ─────────────────
+#
+# 对话场景（你在 OpenClaw 客户端里直接说"股神计划 跑盘后"）：
+#   ✅ 不需要任何 channel 配置，OpenClaw 会自动 reply 到当前 channel
+#
+# cron 调度场景（无对话上下文）：
+#   ✅ 由 push_to_channels.py 按下面 channels 列表逐个推送
+#   ✅ 支持飞书/Slack/Discord/钉钉/企业微信/WhatsApp(Twilio)/自定义 webhook
+#   ✅ 任何条目设 enabled: false 即跳过；全部留空 = 不推送，只写本地报告
+#
+# 安全：建议把 url/token 写到环境变量，下面用 ${ENV_NAME} 引用，避免泄露到 git
+channels:
+  # ─── 飞书自定义机器人 ───
+  - name: my-feishu-group
+    type: feishu_webhook
+    enabled: false
+    url: "${FEISHU_WEBHOOK_URL}"      # https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
+    secret: "${FEISHU_WEBHOOK_SECRET}" # 可选，机器人开启签名校验时填
+
+  # ─── Slack incoming webhook ───
+  - name: my-slack
+    type: slack_webhook
+    enabled: false
+    url: "${SLACK_WEBHOOK_URL}"
+
+  # ─── Discord webhook ───
+  - name: my-discord
+    type: discord_webhook
+    enabled: false
+    url: "${DISCORD_WEBHOOK_URL}"
+
+  # ─── 钉钉自定义机器人 ───
+  - name: my-dingtalk
+    type: dingtalk_webhook
+    enabled: false
+    url: "${DINGTALK_WEBHOOK_URL}"
+    secret: "${DINGTALK_WEBHOOK_SECRET}"  # 可选
+
+  # ─── 企业微信群机器人 ───
+  - name: my-wecom
+    type: wecom_webhook
+    enabled: false
+    url: "${WECOM_WEBHOOK_URL}"
+
+  # ─── Telegram Bot ───
+  - name: my-telegram
+    type: telegram_bot
+    enabled: false
+    token: "${TELEGRAM_BOT_TOKEN}"
+    chat_id: "${TELEGRAM_CHAT_ID}"
+
+  # ─── 通用 webhook（任意接收方，纯 JSON POST） ───
+  - name: my-generic
+    type: generic_webhook
+    enabled: false
+    url: "${GENERIC_WEBHOOK_URL}"
+    headers: {}                       # 可选自定义 header
+
+# ───────────────── RAG ─────────────────
+rag:
+  embedding_model: "bge-small-zh-v1.5"  # 本地；切换为 openai 时填下方
+  openai_embedding_model: ""            # 留空则用本地 bge
+  chunk_size: 800
+  chunk_overlap: 100
+  top_k: 8
+  score_threshold: 0.55
+
+# ───────────────── 风险阈值 ─────────────────
+risk:
+  price:
+    daily_drop_warn: 0.05
+    daily_drop_high: 0.08
+    hk_daily_drop_high: 0.15
+    volume_surge_x: 3
+    volume_drought_x: 0.3
+  financial:
+    goodwill_to_equity_high: 0.30
+    pledge_ratio_high: 0.60
+    ar_days_yoy_high: 0.30
+
+# ───────────────── 报告输出 ─────────────────
+reports:
+  base_dir: "~/stock-research/reports"
+  channel_msg_max_chars: 1800   # 单条 channel 推送的最大字符数（超过自动截断 + "完整见本地报告"）
+  keep_days: 180
+
+# ───────────────── 调度 ─────────────────
+schedule:
+  pre_market: "08:30"        # 工作日
+  post_market: "16:30"       # A 股收盘后
+  hk_post_market: "17:00"    # 港股收盘后
+  weekly: "SUN 10:00"
+  risk_weekly: "MON 08:00"

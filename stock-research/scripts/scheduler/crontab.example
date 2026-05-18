@@ -1,0 +1,18 @@
+# macOS / Linux 定时任务示例
+# 安装：crontab -e  然后把下面几行粘贴进去（按需要改时间）
+# 注意：cron 默认时区是系统时区，确认你机器是 Asia/Shanghai
+
+# A 股 / 港股盘前简报：工作日 08:30
+30 8 * * 1-5  /bin/bash $HOME/stock-research/scripts/run_brief.sh pre_market
+
+# A 股盘后总结：工作日 15:30（A股 15:00 收盘后留 30 分钟数据沉淀）
+30 15 * * 1-5  /bin/bash $HOME/stock-research/scripts/run_brief.sh post_market
+
+# 港股盘后追加：工作日 16:30
+30 16 * * 1-5  /bin/bash $HOME/stock-research/scripts/run_brief.sh post_market
+
+# 风险周扫：每周一 08:00
+0 8 * * 1  /bin/bash $HOME/stock-research/scripts/run_brief.sh risk_weekly
+
+# 周报：每周日 10:00
+0 10 * * 0  /bin/bash $HOME/stock-research/scripts/run_brief.sh weekly
